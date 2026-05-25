@@ -1,0 +1,14 @@
+<p>Hello <%= @user.first_name %>,</p>
+
+<p>
+  Please verify the email address <strong><%= @intended_email %></strong> for your
+  <%= @tenant.app_name %> account.
+</p>
+
+<p>
+  <a href="<%= @confirmation_url %>">Verify email and activate account</a>
+</p>
+
+<p>If you did not create this account, you can ignore this email.</p>
+
+<p>This link expires in 24 hours.</p>
