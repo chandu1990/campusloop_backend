@@ -20,6 +20,7 @@ class Tenant < ApplicationRecord
       logo_url: logo_url,
       primary_color: primary_color,
       secondary_color: secondary_color,
+      accent_color: accent_color,
       homepage_background_url: homepage_background_url,
       institution_details: institution_details
     }

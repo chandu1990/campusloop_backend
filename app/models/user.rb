@@ -31,6 +31,8 @@ class User < ApplicationRecord
   validates :first_name, :last_name, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
 
+  before_save :mark_alumni_when_role_is_alumni
+
   def email_verified?
     email_verified_at.present?
   end
@@ -52,6 +54,21 @@ class User < ApplicationRecord
     "#{first_name} #{last_name}".strip
   end
 
+  def alumnus_of_institution?
+    alumni_of_institution? || alumni?
+  end
+
+  def mark_alumnus!(batch: batch_year)
+    self.alumni_of_institution = true
+    self.batch_year = batch if batch.present?
+  end
+
+  def graduate!
+    raise ActiveRecord::RecordInvalid, self unless student?
+
+    update!(role: :alumni, alumni_of_institution: true)
+  end
+
   def admin_or_staff?
     admin? || staff?
   end
@@ -71,5 +88,11 @@ class User < ApplicationRecord
 
   def blocks_all_messages?
     who_can_message == "nobody"
+  end
+
+  private
+
+  def mark_alumni_when_role_is_alumni
+    self.alumni_of_institution = true if alumni?
   end
 end

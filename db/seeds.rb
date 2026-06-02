@@ -5,7 +5,7 @@ tenant = Tenant.find_or_create_by!(slug: "gautami-connect") do |t|
   t.app_name = "Gautami Connect"
   t.primary_color = "#1e3a5f"
   t.secondary_color = "#2563eb"
-  t.homepage_background_url = "https://images.unsplash.com/photo-1562774053-701939374585?w=1920&q=80"
+  t.homepage_background_url = "/images/gautami-campus.png"
   t.institution_details = "Gautami Talent School - Empowering students and alumni to connect, collaborate, and grow together."
   t.settings = { tagline: "Connect. Collaborate. Grow.", founded: "1990" }
 end
@@ -32,7 +32,10 @@ admin.assign_attributes(
   bio: "Gautami Connect platform administrator"
 )
 admin.save!
-admin.update!(email_verified_at: admin.created_at)
+admin.update!(
+  email_verified_at: admin.created_at,
+  contact_preferences: { who_can_message: "requests_only" }
+)
 
 faculty = tenant.users.find_or_initialize_by(email: "faculty@gautamiconnect.com")
 faculty.assign_attributes(
@@ -47,7 +50,12 @@ faculty.assign_attributes(
   current_position: "Senior Faculty"
 )
 faculty.save!
-faculty.update!(email_verified_at: faculty.created_at)
+faculty.update!(
+  email_verified_at: faculty.created_at,
+  contact_preferences: { who_can_message: "requests_only" },
+  alumni_of_institution: true,
+  batch_year: 2010
+)
 
 alumni = tenant.users.find_or_initialize_by(email: "alumni@gautamiconnect.com")
 alumni.assign_attributes(
@@ -81,6 +89,22 @@ student.assign_attributes(
 )
 student.save!
 student.update!(email_verified_at: student.created_at)
+
+sharath = tenant.users.find_or_initialize_by(email: "hosur.sharath@gmail.com")
+sharath.assign_attributes(
+  password: "password123",
+  password_confirmation: "password123",
+  first_name: "Sharath",
+  last_name: "Hosur",
+  role: :student,
+  branch: main_branch,
+  batch_year: 2006,
+  bio: "Engineering Manager at Experian",
+  current_company: "Experian",
+  current_position: "Engineering Manager"
+)
+sharath.save!
+sharath.update!(email_verified_at: sharath.created_at)
 
 welcome_post = tenant.posts.find_or_create_by!(user: admin, content: "Welcome to Gautami Connect! 🎓 Connect with fellow students, alumni, and faculty. Share your achievements, discover events, and build your professional network.") do |p|
   p.branch = main_branch
@@ -165,8 +189,13 @@ harassment_post.update!(reported_count: tenant.reports.where(reportable: harassm
 misinformation_post.update!(reported_count: tenant.reports.where(reportable: misinformation_post).count)
 
 puts "✅ Seeded Gautami Connect tenant with demo users"
-puts "   Admin:   admin@gautamiconnect.com / password123"
-puts "   Faculty: faculty@gautamiconnect.com / password123"
+puts "   Admin:   admin@gautamiconnect.com / password123 (chat: requests only)"
+puts "   Faculty: faculty@gautamiconnect.com / password123 (chat: requests only)"
 puts "   Alumni:  alumni@gautamiconnect.com / password123"
 puts "   Student: student@gautamiconnect.com / password123"
+puts "   Sharath: hosur.sharath@gmail.com / password123"
 puts "   Reports: 2 pending, 1 reviewed, 1 resolved, 1 dismissed (Admin → Reports tab)"
+puts ""
+puts "   Chat request test (Sharath ↔ Platform Admin):"
+puts "   1. Login as hosur.sharath@gmail.com → Network → message Platform Admin"
+puts "   2. Login as admin@gautamiconnect.com → Messages → Accept the request"

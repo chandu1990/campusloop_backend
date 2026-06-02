@@ -25,7 +25,7 @@ module Api
 
       def tenant_params
         params.require(:tenant).permit(
-          :name, :app_name, :logo_url, :primary_color, :secondary_color,
+          :name, :app_name, :logo_url, :primary_color, :secondary_color, :accent_color,
           :homepage_background_url, :institution_details, settings: {}
         )
       end

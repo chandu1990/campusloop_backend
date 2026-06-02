@@ -5,12 +5,13 @@ module Api
       before_action :optional_authenticate, only: %i[index show]
 
       def index
-        users = current_tenant.users.active
+        users = current_tenant.users.active.signup_complete
         users = users.search_users(params[:q]) if params[:q].present?
         users = users.where(role: params[:role]) if params[:role].present?
         users = users.where(batch_year: params[:batch_year]) if params[:batch_year].present?
         users = users.where(branch_id: params[:branch_id]) if params[:branch_id].present?
         users = users.where("skills && ARRAY[?]::varchar[]", Array(params[:skills])) if params[:skills].present?
+        users = users.where.not(id: current_user.id) if current_user
 
         render_paginated users.page(params[:page]).per(20), serializer: UserSerializer
       end
@@ -25,19 +26,40 @@ module Api
         authorize_user!(user)
         return if performed?
 
-        user.update!(user_params)
+        user.update!(profile_params)
         attach_profile_photo(user)
         render json: { user: UserSerializer.new(user.reload, detail: true).as_json }
       end
 
+      def graduate
+        user = current_tenant.users.find(params[:id])
+        unless user.id == current_user.id || current_user.admin_or_staff?
+          return render json: { error: "Forbidden" }, status: :forbidden
+        end
+
+        user.graduate!
+        render json: {
+          message: "You are now listed as an alumnus.",
+          user: UserSerializer.new(user.reload, detail: true).as_json
+        }
+      rescue ActiveRecord::RecordInvalid
+        render json: { error: "Only current students can mark as graduated" }, status: :unprocessable_entity
+      end
+
       private
 
-      def user_params
-        params.require(:user).permit(
-          :first_name, :last_name, :bio, :batch_year, :branch_id,
+      def profile_params
+        attrs = params.require(:user).permit(
+          :first_name, :last_name, :bio, :batch_year, :branch_id, :alumni_of_institution,
           :current_company, :current_position, :online_status,
           skills: [], interests: [], social_links: {}, achievements: [], contact_preferences: {}
         )
+
+        if attrs.key?(:alumni_of_institution)
+          attrs[:alumni_of_institution] = ActiveModel::Type::Boolean.new.cast(attrs[:alumni_of_institution])
+        end
+
+        attrs
       end
 
       def attach_profile_photo(user)

@@ -18,8 +18,8 @@ module Api
 
       def create
         post = current_user.posts.build(post_params.merge(tenant: current_tenant))
-        post.save!
         attach_media(post)
+        post.save!
         process_mentions(post)
         render json: { post: PostSerializer.new(post, current_user: current_user).as_json }, status: :created
       end
@@ -73,9 +73,11 @@ module Api
       end
 
       def attach_media(post)
-        return unless params[:media].present?
+        media_params = params[:media]
+        return unless media_params.present?
 
-        Array(params[:media]).each { |file| post.media.attach(file) }
+        media_array = media_params.is_a?(Array) ? media_params : [media_params]
+        media_array.each { |file| post.media.attach(file) }
       end
 
       def remove_media(post)

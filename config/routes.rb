@@ -20,7 +20,11 @@ Rails.application.routes.draw do
       get "tenants/:slug/branding", to: "tenants#branding"
       patch "tenant", to: "tenants#update"
 
-      resources :users, only: %i[index show update]
+      resources :users, only: %i[index show update] do
+        member do
+          post :graduate
+        end
+      end
       resources :branches, only: %i[index create update]
 
       resources :posts do

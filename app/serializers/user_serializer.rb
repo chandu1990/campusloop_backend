@@ -8,6 +8,7 @@ class UserSerializer < ApplicationSerializer
       full_name: object.full_name,
       role: object.role,
       batch_year: object.batch_year,
+      alumni_of_institution: object.alumnus_of_institution?,
       branch: object.branch ? BranchSerializer.new(object.branch).as_json : nil,
       profile_photo_url: url_for_attachment(object.profile_photo),
       online_status: object.online_status,

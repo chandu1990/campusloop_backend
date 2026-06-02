@@ -88,22 +88,30 @@ module Api
         def create_params
           params.require(:user).permit(
             :email, :password, :password_confirmation, :first_name, :last_name,
-            :branch_id, :batch_year, :bio, :current_company, :current_position, :active
+            :branch_id, :batch_year, :alumni_of_institution, :bio, :current_company, :current_position, :active
           ).tap do |attributes|
             attributes[:email] = attributes[:email].downcase if attributes[:email]
             attributes[:active] = true if attributes[:active].nil?
+            cast_alumni_flag!(attributes)
           end
         end
 
         def update_params
           params.require(:user).permit(
             :email, :password, :password_confirmation, :first_name, :last_name,
-            :role, :branch_id, :batch_year, :bio, :current_company, :current_position, :active
+            :role, :branch_id, :batch_year, :alumni_of_institution, :bio, :current_company, :current_position, :active
           ).tap do |attrs|
+            cast_alumni_flag!(attrs)
             attrs[:email] = attrs[:email].downcase if attrs[:email]
             attrs.delete(:password) if attrs[:password].blank?
             attrs.delete(:password_confirmation) if attrs[:password_confirmation].blank?
           end
+        end
+
+        def cast_alumni_flag!(attrs)
+          return unless attrs.key?(:alumni_of_institution)
+
+          attrs[:alumni_of_institution] = ActiveModel::Type::Boolean.new.cast(attrs[:alumni_of_institution])
         end
 
         def assignable_roles

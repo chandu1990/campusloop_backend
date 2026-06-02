@@ -13,7 +13,19 @@ module Api
           return render json: { error: "Invalid role for self-registration" }, status: :unprocessable_entity
         end
 
-        user = tenant.users.build(attributes.merge(role: role, email_verified_at: nil))
+        branch = tenant.branches.active.find_by(id: attributes[:branch_id])
+        unless branch
+          return render json: { error: "Please select a valid campus branch" }, status: :unprocessable_entity
+        end
+
+        user = tenant.users.build(
+          attributes.merge(
+            role: role,
+            branch_id: branch.id,
+            email_verified_at: nil,
+            alumni_of_institution: role == "alumni"
+          )
+        )
         user.save!
 
         EmailVerificationService.new(user).send_confirmation!
@@ -27,10 +39,10 @@ module Api
 
       def login
         tenant = Tenant.find_by!(slug: params.require(:tenant_slug))
-        user = tenant.users.find_by!(email: params.require(:email).downcase)
+        user = tenant.users.find_by(email: params.require(:email).downcase)
 
-        unless user.authenticate(params.require(:password))
-          return render json: { error: "Invalid credentials" }, status: :unauthorized
+        unless user&.authenticate(params.require(:password))
+          return render json: { error: "Invalid email or password" }, status: :unauthorized
         end
 
         if user.pending_password_setup?
@@ -68,7 +80,11 @@ module Api
 
       def resend_confirmation
         tenant = Tenant.find_by!(slug: params.require(:tenant_slug))
-        user = tenant.users.find_by!(email: params.require(:email).downcase)
+        user = tenant.users.find_by(email: params.require(:email).downcase)
+
+        unless user
+          return render json: { message: "If that email is registered, a verification link has been sent." }
+        end
 
         if user.email_verified?
           return render json: { message: "Email is already verified." }
@@ -109,7 +125,7 @@ module Api
       def register_params
         params.require(:user).permit(
           :email, :password, :password_confirmation, :first_name, :last_name,
-          :role, :branch_id, :batch_year, :bio, :current_company, :current_position,
+          :role, :branch_id, :batch_year, :alumni_of_institution, :bio, :current_company, :current_position,
           skills: [], interests: [], social_links: {}, achievements: []
         ).tap do |p|
           p[:email] = p[:email].downcase if p[:email]

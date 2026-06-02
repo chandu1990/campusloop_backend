@@ -19,4 +19,8 @@ class Event < ApplicationRecord
   scope :upcoming, -> { where("starts_at >= ?", Time.current).order(starts_at: :asc) }
   scope :past, -> { where("starts_at < ?", Time.current).order(starts_at: :desc) }
   scope :published_events, -> { where(status: :published) }
+
+  def past?
+    starts_at < Time.current
+  end
 end

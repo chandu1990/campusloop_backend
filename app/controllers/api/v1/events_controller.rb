@@ -28,6 +28,9 @@ module Api
         authorize_event!
         return if performed?
 
+        reject_past_event_modification!
+        return if performed?
+
         @event.update!(event_params)
         attach_banner(@event)
         render json: { event: EventSerializer.new(@event.reload, current_user: current_user).as_json }
@@ -35,6 +38,11 @@ module Api
 
       def destroy
         authorize_event!
+        return if performed?
+
+        reject_past_event_modification!
+        return if performed?
+
         @event.destroy!
         head :no_content
       end
@@ -102,6 +110,12 @@ module Api
         return if @event.creator_id == current_user.id || current_user.admin_or_staff?
 
         render json: { error: "Forbidden" }, status: :forbidden and return
+      end
+
+      def reject_past_event_modification!
+        return unless @event.past?
+
+        render json: { error: "Past events cannot be modified" }, status: :unprocessable_entity and return
       end
 
       def authorize_event_attendees!
