@@ -12,7 +12,7 @@ gem "redis", "~> 5.4"
 gem "sidekiq"
 gem "dotenv-rails"
 gem "kaminari"
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.0"
 gem "pg_search"
 gem "aws-sdk-s3", require: false
 gem "bootsnap", require: false
