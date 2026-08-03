@@ -8,7 +8,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bcrypt", "~> 3.1.7"
 gem "jwt"
 gem "rack-cors"
-gem "redis", "~> 5.4"
+gem "redis", "~> 6.0"
 gem "sidekiq"
 gem "dotenv-rails"
 gem "kaminari"
